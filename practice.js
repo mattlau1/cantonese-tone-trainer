@@ -1,8 +1,3 @@
-const groups = {
-  flat: [1, 3, 6],
-  rising: [2, 5],
-  all: [1, 2, 3, 4, 5, 6],
-};
 const toneNames = {
   1: 'high flat',
   2: 'high rising',
@@ -11,9 +6,9 @@ const toneNames = {
   5: 'low rising',
   6: 'low flat',
 };
+const tones = Object.keys(toneNames).map(Number);
 
-const toneGroup = document.querySelector('#tones');
-const customTones = document.querySelector('#custom-tones');
+const toneFilter = document.querySelector('#tone-filter');
 const toneOptions = document.querySelector('#tone-options');
 const referenceAudio = document.querySelector('#reference-audio');
 const referenceButtons = document.querySelector('#reference-buttons');
@@ -27,7 +22,7 @@ const feedback = document.querySelector('#feedback');
 const next = document.querySelector('#next');
 const clips = await loadClips();
 
-let selectedTones = groups.flat;
+let selectedTones = [];
 let pool = [];
 let remaining = [];
 let current;
@@ -43,7 +38,6 @@ async function loadClips() {
     return await response.json();
   } catch {
     feedback.textContent = 'The clip list could not load. Reload the page to try again.';
-    toneGroup.disabled = true;
     return [];
   }
 }
@@ -164,13 +158,11 @@ function grade(guess) {
   next.disabled = false;
 }
 
-function changeGroup() {
-  const custom = toneGroup.value === 'custom';
-  customTones.hidden = !custom;
+function updateToneSelection() {
   const choices = [...toneOptions.querySelectorAll('input')];
   const checked = choices.filter(input => input.checked);
   for (const input of choices) input.disabled = input.checked && checked.length === 1;
-  selectedTones = custom ? checked.map(input => Number(input.value)) : groups[toneGroup.value];
+  selectedTones = checked.map(input => Number(input.value));
   pool = clips.filter(clip => selectedTones.includes(toneOf(clip)));
   remaining = [];
   current = undefined;
@@ -181,17 +173,17 @@ function changeGroup() {
 }
 
 if (clips.length) {
-  for (const tone of groups.all) {
+  for (const tone of tones) {
     const label = document.createElement('label');
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.value = tone;
-    input.checked = groups.flat.includes(tone);
+    input.checked = true;
     label.append(input, ` ${tone}`);
     toneOptions.append(label);
   }
-  toneOptions.addEventListener('change', changeGroup);
-  toneGroup.addEventListener('change', changeGroup);
+  toneFilter.disabled = false;
+  toneOptions.addEventListener('change', updateToneSelection);
   play.addEventListener('click', playClip);
   next.addEventListener('click', () => {
     showClip(true);
@@ -200,16 +192,17 @@ if (clips.length) {
 
   document.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
-        event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement) return;
+        event.target instanceof HTMLInputElement) return;
     if (event.code === 'Space' && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
       void playClip();
-    } else if (event.key === 'Enter' && !next.disabled && event.target !== next) {
+    } else if (event.key === 'Enter' && !next.disabled && event.target !== next &&
+               !referenceButtons.contains(event.target)) {
       event.preventDefault();
       next.click();
     } else if (/^[1-6]$/.test(event.key)) {
       grade(Number(event.key));
     }
   });
-  changeGroup();
+  updateToneSelection();
 }

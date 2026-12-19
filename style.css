@@ -32,26 +32,9 @@ header p {
   color: #465f54;
 }
 
-.settings {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-
 label { font-size: 0.9rem; font-weight: 650; }
 
-button, select { font: inherit; }
-
-select {
-  min-height: 2.75rem;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid #99afa2;
-  border-radius: 0.6rem;
-  background: #fff;
-  color: inherit;
-}
+button { font: inherit; }
 
 fieldset, .reference {
   margin: 0 0 1rem;
@@ -130,7 +113,7 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible, select:focus-visible, a:focus-visible {
+button:focus-visible, input:focus-visible, a:focus-visible {
   outline: 3px solid #187a5a;
   outline-offset: 3px;
 }
