@@ -1,7 +1,21 @@
 # Cantonese Tone Practice
 
-Listen to an isolated Cantonese syllable and choose its Jyutping tone number. All six tones are selected by default. Use the labeled examples to hear the same syllable in each selected tone before guessing. Select individual tones to limit both the quiz and the examples. The answer and Jyutping appear after each guess. Clips are shuffled without repeats until all recordings for the selected tones have played.
+[Open the live trainer](https://mattlau1.github.io/cantonese-tone-trainer/)
 
-Run locally with `python3 -m http.server 3000` from the repository root and open `http://localhost:3000`. Playback uses the WAV files included in the repository.
+Learn to recognize the six Cantonese tones by ear and match them to their Jyutping numbers. The trainer works in a browser with no account or microphone required.
+
+## How to practise
+
+1. Play the labeled examples to hear the same syllable in each tone.
+2. Choose which tones to practise. All six are on by default, and the selection applies to both the examples and the quiz.
+3. Play a quiz clip and choose its tone number. The trainer shows the answer and Jyutping immediately.
+
+The quiz shuffles 1,905 recorded syllables and cycles through the clips for your selected tones before repeating them.
+
+## Run locally
+
+From the repository root, run `python3 -m http.server 3000` and open `http://localhost:3000`. The repository includes the WAV files.
+
+## Audio credits
 
 The audio is from the [Chinese University of Hong Kong Cantonese dictionary](https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/), via [Timothy Choi's Cantonese Tone Trainer](https://github.com/tinnamchoi/cantonese-tone-trainer). The quiz interface and code were written for this project.
