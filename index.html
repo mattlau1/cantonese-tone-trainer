@@ -20,8 +20,21 @@
         <option value="flat">Flat · 1, 3, 6</option>
         <option value="rising">Rising · 2, 5</option>
         <option value="all">All six tones</option>
+        <option value="custom">Custom tones</option>
       </select>
     </div>
+    <fieldset id="custom-tones" hidden>
+      <legend>Choose tones</legend>
+      <div class="tone-options" id="tone-options"></div>
+    </fieldset>
+
+    <section class="reference" aria-labelledby="reference-title">
+      <h2 id="reference-title">Listen to examples</h2>
+      <p>Same syllable, different tones.</p>
+      <audio id="reference-audio" preload="none"></audio>
+      <div id="reference-buttons" class="reference-buttons"></div>
+      <p id="reference-status" role="status"></p>
+    </section>
 
     <section class="quiz" aria-label="Listening quiz">
       <div class="quiz-top">

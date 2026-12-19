@@ -13,6 +13,11 @@ const toneNames = {
 };
 
 const toneGroup = document.querySelector('#tones');
+const customTones = document.querySelector('#custom-tones');
+const toneOptions = document.querySelector('#tone-options');
+const referenceAudio = document.querySelector('#reference-audio');
+const referenceButtons = document.querySelector('#reference-buttons');
+const referenceStatus = document.querySelector('#reference-status');
 const round = document.querySelector('#round');
 const score = document.querySelector('#score');
 const audio = document.querySelector('#clip');
@@ -22,6 +27,7 @@ const feedback = document.querySelector('#feedback');
 const next = document.querySelector('#next');
 const clips = await loadClips();
 
+let selectedTones = groups.flat;
 let pool = [];
 let remaining = [];
 let current;
@@ -60,6 +66,30 @@ function updateScore() {
   score.textContent = `${correct} / ${attempted} correct`;
 }
 
+function showReferences() {
+  referenceAudio.pause();
+  referenceStatus.textContent = '';
+  const buttons = selectedTones.map(tone => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = `▶ ${tone} · ${toneNames[tone]}`;
+    button.addEventListener('click', async () => {
+      audio.pause();
+      referenceStatus.textContent = '';
+      referenceAudio.src = `media/si${tone}.wav`;
+      try {
+        await referenceAudio.play();
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          referenceStatus.textContent = 'The example could not play. Try it again.';
+        }
+      }
+    });
+    return button;
+  });
+  referenceButtons.replaceChildren(...buttons);
+}
+
 function showClip(autoplay = false) {
   if (!remaining.length) {
     remaining = shuffle(pool);
@@ -77,9 +107,8 @@ function showClip(autoplay = false) {
   next.disabled = true;
   feedback.textContent = 'Play the clip to hear the syllable.';
 
-  const tones = groups[toneGroup.value];
-  answers.style.setProperty('--choices', tones.length);
-  const buttons = tones.map(tone => {
+  answers.style.setProperty('--choices', selectedTones.length);
+  const buttons = selectedTones.map(tone => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'answer';
@@ -97,6 +126,7 @@ function showClip(autoplay = false) {
 
 async function playClip() {
   if (play.disabled) return;
+  referenceAudio.pause();
   const requested = current;
   try {
     audio.currentTime = 0;
@@ -117,7 +147,7 @@ async function playClip() {
 }
 
 function grade(guess) {
-  if (!heard || answered || !groups[toneGroup.value].includes(guess)) return;
+  if (!heard || answered || !selectedTones.includes(guess)) return;
   answered = true;
   const actual = toneOf(current);
   attempted++;
@@ -135,15 +165,32 @@ function grade(guess) {
 }
 
 function changeGroup() {
-  pool = clips.filter(clip => groups[toneGroup.value].includes(toneOf(clip)));
+  const custom = toneGroup.value === 'custom';
+  customTones.hidden = !custom;
+  const choices = [...toneOptions.querySelectorAll('input')];
+  const checked = choices.filter(input => input.checked);
+  for (const input of choices) input.disabled = input.checked && checked.length === 1;
+  selectedTones = custom ? checked.map(input => Number(input.value)) : groups[toneGroup.value];
+  pool = clips.filter(clip => selectedTones.includes(toneOf(clip)));
   remaining = [];
   current = undefined;
   correct = 0;
   attempted = 0;
+  showReferences();
   showClip();
 }
 
 if (clips.length) {
+  for (const tone of groups.all) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = tone;
+    input.checked = groups.flat.includes(tone);
+    label.append(input, ` ${tone}`);
+    toneOptions.append(label);
+  }
+  toneOptions.addEventListener('change', changeGroup);
   toneGroup.addEventListener('change', changeGroup);
   play.addEventListener('click', playClip);
   next.addEventListener('click', () => {
@@ -153,7 +200,7 @@ if (clips.length) {
 
   document.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
-        event.target instanceof HTMLSelectElement) return;
+        event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement) return;
     if (event.code === 'Space' && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
       void playClip();

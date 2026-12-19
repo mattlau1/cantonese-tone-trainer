@@ -53,6 +53,55 @@ select {
   color: inherit;
 }
 
+fieldset, .reference {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cad8cc;
+  border-radius: 0.75rem;
+}
+
+legend, .reference h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.tone-options, .reference-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tone-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+}
+
+.tone-options input { accent-color: #173f33; }
+
+.reference p {
+  margin-top: 0.25rem;
+  color: #465f54;
+  font-size: 0.9rem;
+}
+
+.reference-buttons { margin-top: 0.6rem; }
+
+.reference-buttons button {
+  padding: 0.4rem 0.7rem;
+  border-color: #a6b9ae;
+  background: #fff;
+  color: inherit;
+  font-size: 0.88rem;
+}
+
+.reference-buttons button:hover { background: #d8e9df; }
+
+#reference-status:empty { margin: 0; }
+
 .quiz {
   display: grid;
   gap: 1.25rem;
