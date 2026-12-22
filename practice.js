@@ -90,11 +90,21 @@ function prepareChime() {
 function playChime() {
   if (chime?.state !== 'running') return;
   const start = chime.currentTime;
+  playNote(659.25, start, 0.062);
+  playNote(987.77, start + 0.095, 0.052);
+  if (streak % 5 === 0) {
+    playNote(493.88, start, 0.027);
+    playNote(830.61, start + 0.095, 0.023);
+    playNote(1318.51, start + 0.17, 0.019);
+  }
+}
+
+function playNote(frequency, start, peak) {
   const bell = chime.createOscillator();
   const volume = chime.createGain();
-  bell.frequency.value = 880;
+  bell.frequency.value = frequency;
   volume.gain.setValueAtTime(0, start);
-  volume.gain.linearRampToValueAtTime(0.08, start + 0.012);
+  volume.gain.linearRampToValueAtTime(peak, start + 0.012);
   volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
   bell.connect(volume).connect(chimeGain);
   bell.start(start);
@@ -157,6 +167,7 @@ function showReferences() {
 }
 
 function showClip(autoplay = false) {
+  streakLabel.classList.remove('pulse');
   clearTimeout(advanceTimer);
   advanceTimer = undefined;
   if (!remaining.length) {
@@ -229,6 +240,7 @@ function grade(guess) {
   if (guess === actual) {
     correct++;
     streak++;
+    streakLabel.classList.add('pulse');
     play.disabled = true;
     advanceTimer = setTimeout(() => {
       if (!stats.open) showClip(true);
@@ -244,6 +256,7 @@ function grade(guess) {
     const tone = Number(button.dataset.tone);
     button.disabled = true;
     if (tone === actual) button.classList.add('correct');
+    if (tone === guess && guess === actual) button.classList.add('hit');
     if (tone === guess && guess !== actual) button.classList.add('incorrect');
   }
   const result = guess === actual ? 'Correct.' : 'The answer was';
