@@ -34,6 +34,23 @@ const play = document.querySelector('#play');
 const answers = document.querySelector('#answers');
 const feedback = document.querySelector('#feedback');
 const next = document.querySelector('#next');
+const volumeControl = document.querySelector('#volume');
+const volumeValue = document.querySelector('#volume-value');
+let chimeGain;
+
+function updateVolume() {
+  const level = volumeControl.valueAsNumber / 100;
+  for (const player of [audio, referenceAudio]) {
+    player.volume = level;
+    player.muted = level === 0;
+  }
+  if (chimeGain) chimeGain.gain.value = level;
+  volumeValue.textContent = `${volumeControl.value}%`;
+  volumeControl.setAttribute('aria-valuetext', volumeValue.textContent);
+}
+
+volumeControl.addEventListener('input', updateVolume);
+updateVolume();
 const clips = await loadClips();
 
 let selectedTones = [];
@@ -50,7 +67,12 @@ let chime;
 
 function prepareChime() {
   try {
-    chime ??= new AudioContext();
+    if (!chime) {
+      chime = new AudioContext();
+      chimeGain = chime.createGain();
+      chimeGain.connect(chime.destination);
+      updateVolume();
+    }
     if (chime.state !== 'running') void chime.resume().catch(() => {});
   } catch {
     chime = null;
@@ -66,7 +88,7 @@ function playChime() {
   volume.gain.setValueAtTime(0, start);
   volume.gain.linearRampToValueAtTime(0.08, start + 0.012);
   volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
-  bell.connect(volume).connect(chime.destination);
+  bell.connect(volume).connect(chimeGain);
   bell.start(start);
   bell.stop(start + 0.25);
 }
@@ -266,7 +288,7 @@ if (clips.length) {
 
   document.addEventListener('keydown', event => {
     if (stats.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
-        event.target instanceof HTMLInputElement) return;
+        toneOptions.contains(event.target)) return;
     if (event.code === 'Space' && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
       void playClip();

@@ -56,6 +56,18 @@ h1, #stats-title { font-size: clamp(17px, 3.5vw, 23px); letter-spacing: -.04em; 
 #streak { border-left: 1px solid var(--line); padding-left: 12px; }
 .player { justify-content: center; margin-top: clamp(24px, 5vh, 52px); gap: 4%; }
 .player > svg { width: 30%; min-width: 0; color: #cccac0; }
+.volume {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#volume { width: min(124px, 55%); margin: 0; height: 32px; accent-color: #454640; cursor: pointer; }
+#volume-value { width: 5ch; }
 #play {
   justify-content: center;
   flex: 0 0 174px;
