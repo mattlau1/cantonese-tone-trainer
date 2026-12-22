@@ -36,6 +36,14 @@ const feedback = document.querySelector('#feedback');
 const next = document.querySelector('#next');
 const volumeControl = document.querySelector('#volume');
 const volumeValue = document.querySelector('#volume-value');
+const volumePanel = document.querySelector('#volume-panel');
+const compactHeader = matchMedia('(max-width: 520px)');
+function positionVolume() {
+  volumePanel.toggleAttribute('popover', compactHeader.matches);
+}
+compactHeader.addEventListener('change', positionVolume);
+positionVolume();
+
 let chimeGain;
 
 function updateVolume() {
@@ -288,7 +296,7 @@ if (clips.length) {
 
   document.addEventListener('keydown', event => {
     if (stats.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
-        toneOptions.contains(event.target)) return;
+        toneOptions.contains(event.target) || event.target.id === 'volume-toggle') return;
     if (event.code === 'Space' && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
       void playClip();

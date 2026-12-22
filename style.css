@@ -37,7 +37,9 @@ header, #open-stats, .quiz-top, .player, #play, .result, fieldset, .tone-options
 header { margin: clamp(20px, 5vh, 52px) 0 24px; }
 .mark { width: 36px; background: var(--ink); color: white; border-radius: 11px; }
 h1, #stats-title { font-size: clamp(17px, 3.5vw, 23px); letter-spacing: -.04em; }
-#open-stats { margin-left: auto; padding: 10px 15px; font-size: 14px; gap: 9px; }
+h1 { margin-right: auto; }
+#volume-toggle { display: none; }
+#open-stats { padding: 10px 15px; font-size: 14px; gap: 9px; }
 .quiz {
   padding: 0 var(--pad) var(--pad);
   background: white;
@@ -61,12 +63,11 @@ h1, #stats-title { font-size: clamp(17px, 3.5vw, 23px); letter-spacing: -.04em; 
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 10px;
   font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-#volume { width: min(124px, 55%); margin: 0; height: 32px; accent-color: #454640; cursor: pointer; }
+#volume { width: 90px; margin: 0; height: 32px; accent-color: #454640; cursor: pointer; }
 #volume-value { width: 5ch; }
 #play {
   justify-content: center;
@@ -142,10 +143,29 @@ dialog form button { width: 38px; height: 38px; font-size: 22px; }
   .answer svg { max-width: 76px; }
   .answer span { font-size: 12px; }
 }
+@media (max-width: 680px) {
+  #open-stats span { display: none; }
+  #open-stats { padding: 11px; }
+}
+@media (max-width: 520px) {
+  #volume-toggle { display: grid; place-items: center; padding: 11px; }
+  .volume[popover] {
+    inset: calc(clamp(20px, 5vh, 52px) + 48px) 3% auto auto;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 6px 14px;
+    box-shadow: 0 4px 18px #35342118;
+  }
+  .volume[popover]:not(:popover-open) { display: none; }
+  #volume { width: 136px; }
+}
+@media (max-width: 360px) {
+  .mark { display: none; }
+}
 @media (max-width: 560px) {
   header { gap: 8px; margin-bottom: 16px; }
-  #open-stats { padding: 11px; }
-  #open-stats span, .shortcuts { display: none; }
+  .shortcuts { display: none; }
   .quiz-top { font-size: 12px; gap: 6px; min-height: 50px; }
   #streak { padding-left: 6px; }
   #play { flex-basis: 148px; font-size: 15px; height: 54px; }
