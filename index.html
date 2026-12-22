@@ -5,14 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cantonese Tone Practice</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="stats.css">
   <script type="module" src="practice.js"></script>
 </head>
 <body>
   <main>
     <header>
+      <svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M8 16v4m5-9v14m5-19v24m5-17v10m5-8v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
       <h1>Cantonese Tone Practice</h1>
-      <p>Hear a syllable and pick its Jyutping tone.</p>
+      <button id="open-stats" aria-haspopup="dialog" aria-label="Statistics">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M3 15V9m6 6V3m6 12V6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span>Statistics</span>
+      </button>
     </header>
+
+    <section class="quiz" aria-label="Listening quiz">
+      <div class="quiz-top">
+        <p id="round">Clip 1</p>
+        <p id="score">0 / 0 correct</p>
+        <p id="streak">0 streak</p>
+      </div>
+      <audio id="clip" preload="none"></audio>
+      <div class="player">
+        <svg viewBox="0 0 200 80" aria-hidden="true">
+          <path id="wave" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"
+            d="M4 39v2m8-5v8m8-10v12m8-8v4m8-9v14m8-20v26m8-19v12m8-9v6m8-13v20m8-29v38m8-32v26m8-29v32m8-23v14m8-11v8m8-16v24m8-35v46m8-36v26m8-31v36m8-45v54m8-60v66m8-52v38m8-29v20m8-24v28m8-20v12m8-9v6"/>
+        </svg>
+        <button id="play" type="button" disabled>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 4Q4 1 7 3L17 9Q19 10 17 11L7 17Q4 19 4 16Z" fill="currentColor"/>
+          </svg>
+          <span id="play-label">Play clip</span>
+        </button>
+        <svg viewBox="0 0 200 80" aria-hidden="true"><use href="#wave" transform="translate(200 0) scale(-1 1)"/></svg>
+      </div>
+      <div class="result">
+        <p id="feedback" role="status">Loading clips…</p>
+        <button id="next" type="button" disabled>Next clip <span aria-hidden="true">→</span></button>
+      </div>
+      <div id="answers" class="answers" aria-label="Choose a tone"></div>
+    </section>
 
     <fieldset id="tone-filter" disabled>
       <legend>Tones to practise</legend>
@@ -27,22 +63,17 @@
       <p id="reference-status" role="status"></p>
     </section>
 
-    <section class="quiz" aria-label="Listening quiz">
-      <div class="quiz-top">
-        <p id="round">Clip 1</p>
-        <p id="score">0 / 0 correct</p>
-      </div>
-      <audio id="clip" preload="none"></audio>
-      <button id="play" type="button" class="play" disabled>▶ Play clip</button>
-      <div id="answers" class="answers" aria-label="Choose a tone"></div>
-      <p id="feedback" role="status">Loading clips…</p>
-      <button id="next" type="button" class="next" disabled>Next clip <span aria-hidden="true">→</span></button>
-    </section>
-
     <footer>
-      <p class="shortcuts">Space to play · Number keys to answer · Enter for next</p>
+      <p class="shortcuts"><kbd>Space</kbd> Play &nbsp; <kbd>1–6</kbd> Answer &nbsp; <kbd>Enter</kbd> Next clip</p>
       <p>Recordings from <a href="https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/">CUHK</a>, collected by <a href="https://github.com/tinnamchoi/cantonese-tone-trainer">Timothy Choi</a>.</p>
     </footer>
   </main>
+  <dialog id="stats-dialog" aria-labelledby="stats-title">
+    <form method="dialog">
+      <h2 id="stats-title">Statistics</h2>
+      <button aria-label="Close statistics">×</button>
+    </form>
+    <div id="stats-content"></div>
+  </dialog>
 </body>
 </html>

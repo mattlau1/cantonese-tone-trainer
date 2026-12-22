@@ -1,0 +1,95 @@
+#stats-content {
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+#stats-content h3, #stats-content li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#stats-content h3 {
+  margin: 22px 0 10px;
+  font-size: 15px;
+  flex-wrap: wrap;
+}
+
+#stats-content small, #stats-content p {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#stats-content p {
+  margin: 10px 0;
+}
+
+#stats-content ul, #stats-content ol {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+}
+
+#stats-content ul li {
+  margin-bottom: 8px;
+}
+
+#stats-content .stats-days {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 40px;
+}
+
+#stats-content .stats-days li {
+  flex: 0 1 60px;
+  position: relative;
+  height: 78px;
+}
+
+#stats-content li div {
+  background: var(--line);
+  border-radius: 4px;
+  display: flex;
+  align-items: end;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+}
+
+#stats-content li span {
+  width: 100%;
+  height: 100%;
+  background: var(--green);
+  border-radius: inherit;
+}
+
+#stats-content .stats-days small {
+  position: absolute;
+  top: calc(100% + 5px);
+  white-space: nowrap;
+}
+
+#stats-content .stats-days li:last-child:not(:first-child) small {
+  right: 0;
+}
+
+#stats-content .stats-days li:not(:first-child,:last-child) small {
+  display: none;
+}
+
+#stats-content .stats-tones div {
+  height: 6px;
+}
+
+#stats-content .stats-tones small {
+  min-width: 5em;
+  text-align: right;
+}
+
+#stats-content .stats-tones strong {
+  width: 3.2em;
+  text-align: right;
+}

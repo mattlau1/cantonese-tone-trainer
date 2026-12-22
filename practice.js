@@ -1,3 +1,5 @@
+import { recordAnswer, renderStats } from './stats.js';
+
 const toneNames = {
   1: 'high flat',
   2: 'high rising',
@@ -15,6 +17,10 @@ const referenceButtons = document.querySelector('#reference-buttons');
 const referenceStatus = document.querySelector('#reference-status');
 const round = document.querySelector('#round');
 const score = document.querySelector('#score');
+const streakLabel = document.querySelector('#streak');
+const stats = document.querySelector('#stats-dialog');
+const openStats = document.querySelector('#open-stats');
+const playLabel = document.querySelector('#play-label');
 const audio = document.querySelector('#clip');
 const play = document.querySelector('#play');
 const answers = document.querySelector('#answers');
@@ -30,6 +36,32 @@ let correct = 0;
 let attempted = 0;
 let heard = false;
 let answered = false;
+let streak = 0;
+let advanceTimer;
+let chime;
+
+function prepareChime() {
+  try {
+    chime ??= new AudioContext();
+    if (chime.state !== 'running') void chime.resume().catch(() => {});
+  } catch {
+    chime = null;
+  }
+}
+
+function playChime() {
+  if (chime?.state !== 'running') return;
+  const start = chime.currentTime;
+  const bell = chime.createOscillator();
+  const volume = chime.createGain();
+  bell.frequency.value = 880;
+  volume.gain.setValueAtTime(0, start);
+  volume.gain.linearRampToValueAtTime(0.08, start + 0.012);
+  volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+  bell.connect(volume).connect(chime.destination);
+  bell.start(start);
+  bell.stop(start + 0.25);
+}
 
 async function loadClips() {
   try {
@@ -56,8 +88,10 @@ function shuffle(items) {
 }
 
 function updateScore() {
-  round.textContent = `Clip ${attempted + 1}`;
-  score.textContent = `${correct} / ${attempted} correct`;
+  round.textContent = `Clip ${answered ? attempted : attempted + 1}`;
+  const accuracy = attempted ? `${Math.round(correct / attempted * 100)}%` : '—';
+  score.textContent = `${accuracy} · ${correct}/${attempted}`;
+  streakLabel.textContent = `${streak} streak`;
 }
 
 function showReferences() {
@@ -85,6 +119,8 @@ function showReferences() {
 }
 
 function showClip(autoplay = false) {
+  clearTimeout(advanceTimer);
+  advanceTimer = undefined;
   if (!remaining.length) {
     remaining = shuffle(pool);
     if (remaining.length > 1 && remaining.at(-1) === current) {
@@ -97,7 +133,7 @@ function showClip(autoplay = false) {
   answered = false;
   audio.src = `media/${current}.wav`;
   play.disabled = false;
-  play.textContent = '▶ Play clip';
+  playLabel.textContent = 'Play clip';
   next.disabled = true;
   feedback.textContent = 'Play the clip to hear the syllable.';
 
@@ -120,6 +156,7 @@ function showClip(autoplay = false) {
 
 async function playClip() {
   if (play.disabled) return;
+  prepareChime();
   referenceAudio.pause();
   const requested = current;
   try {
@@ -132,7 +169,7 @@ async function playClip() {
     return;
   }
   if (requested !== current) return;
-  play.textContent = '↻ Replay clip';
+  playLabel.textContent = 'Replay clip';
   if (answered) return;
   heard = true;
   next.disabled = true;
@@ -145,8 +182,20 @@ function grade(guess) {
   answered = true;
   const actual = toneOf(current);
   attempted++;
-  if (guess === actual) correct++;
-  score.textContent = `${correct} / ${attempted} correct`;
+  if (guess === actual) {
+    correct++;
+    streak++;
+    play.disabled = true;
+    advanceTimer = setTimeout(() => {
+      if (!stats.open) showClip(true);
+    }, 500);
+    playChime();
+  } else {
+    streak = 0;
+    next.disabled = false;
+  }
+  recordAnswer(actual, guess);
+  updateScore();
   for (const button of answers.children) {
     const tone = Number(button.dataset.tone);
     button.disabled = true;
@@ -155,7 +204,6 @@ function grade(guess) {
   }
   const result = guess === actual ? 'Correct.' : 'The answer was';
   feedback.textContent = `${result} ${current} · tone ${actual}, ${toneNames[actual]}.`;
-  next.disabled = false;
 }
 
 function updateToneSelection() {
@@ -167,10 +215,22 @@ function updateToneSelection() {
   remaining = [];
   current = undefined;
   correct = 0;
+  streak = 0;
   attempted = 0;
   showReferences();
   showClip();
 }
+
+openStats.addEventListener('click', () => {
+  renderStats();
+  stats.showModal();
+  audio.pause();
+  referenceAudio.pause();
+  clearTimeout(advanceTimer);
+});
+stats.addEventListener('close', () => {
+  if (advanceTimer !== undefined && !stats.open) showClip(true);
+});
 
 if (clips.length) {
   for (const tone of tones) {
@@ -191,7 +251,7 @@ if (clips.length) {
   });
 
   document.addEventListener('keydown', event => {
-    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+    if (stats.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
         event.target instanceof HTMLInputElement) return;
     if (event.code === 'Space' && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();

@@ -12,6 +12,12 @@ Learn to recognize the six Cantonese tones by ear and match them to their Jyutpi
 
 The quiz shuffles 1,905 recorded syllables and cycles through the clips for your selected tones before repeating them.
 
+Correct answers play a soft chime and start the next clip after half a second. After a mistake, replay the clip as needed and choose Next clip when ready.
+
+## Progress
+
+Accuracy and streak reset when you reload or change the selected tones. Statistics combine all tone selections and show daily accuracy for the last 14 practice days, all-time accuracy by tone and the three most frequent mix-ups. The trainer stores daily totals and answer counts only in this browser. Clearing site data erases this history. If storage is unavailable, new results last until reload.
+
 ## Run locally
 
 From the repository root, run `python3 -m http.server 3000` and open `http://localhost:3000`. The repository includes the WAV files.
