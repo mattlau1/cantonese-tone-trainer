@@ -76,13 +76,21 @@ h1, #stats-title { font-size: clamp(17px, 3.5vw, 23px); letter-spacing: -.04em; 
   grid-template-columns: repeat(var(--choices, 6), minmax(0, 1fr));
 }
 .answer {
-  height: clamp(76px, 11vh, 102px);
-  font-size: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 12px;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
   border-radius: 16px;
   box-shadow: 0 3px #e7e6df;
   background: #fafaf8;
   border-color: #dad9d1;
 }
+.answer svg { width: min(100%, 114px); height: auto; }
+.answer span { margin-top: 3px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.answer span::first-letter { text-transform: uppercase; }
 .answer:disabled { color: #888880; }
 .answer.correct {
   background: #dff4e9;
@@ -102,7 +110,6 @@ label:has(:checked) { color: white; background: #454640; border-color: transpare
 label input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: inherit; }
 .reference { padding: 22px 0; }
 .reference p, footer { font-size: 13px; color: var(--muted); }
-.reference h2, .reference h2 + p { display: inline-block; margin-right: 6px; }
 .reference-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
 .reference-buttons button { font-size: 14px; min-height: 44px; }
 footer { padding: 20px 0; text-align: center; font-size: 12px; }
@@ -117,6 +124,12 @@ dialog form button { width: 38px; height: 38px; font-size: 22px; }
   button:enabled:hover, label:hover { border-color: #97998d; transform: translateY(-1px); }
   #play:hover, #next:hover { background: #41433b; }
 }
+@media (max-width: 640px) {
+  .answers { grid-template-columns: repeat(min(var(--choices, 6), 3), 1fr); gap: 10px; }
+  .answer { font-size: 24px; padding-bottom: 9px; }
+  .answer svg { max-width: 76px; }
+  .answer span { font-size: 12px; }
+}
 @media (max-width: 560px) {
   header { gap: 8px; margin-bottom: 16px; }
   #open-stats { padding: 11px; }
@@ -125,8 +138,6 @@ dialog form button { width: 38px; height: 38px; font-size: 22px; }
   #streak { padding-left: 6px; }
   #play { flex-basis: 148px; font-size: 15px; height: 54px; }
   .result { font-size: 14px; min-height: 74px; }
-  .answers { grid-template-columns: repeat(min(var(--choices, 6), 3), 1fr); gap: 10px; }
-  .answer { height: 64px; font-size: 24px; }
   fieldset { display: block; }
   legend { float: none; padding-top: 20px; }
   .tone-options { justify-content: space-between; margin-top: -10px; }

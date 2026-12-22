@@ -8,6 +8,14 @@ const toneNames = {
   5: 'low rising',
   6: 'low flat',
 };
+const contours = {
+  1: 'M20 24H94',
+  2: 'M20 72C52 72 63 53 94 24',
+  3: 'M20 56H94',
+  4: 'M20 72Q54 87 94 88',
+  5: 'M20 72C52 72 70 67 94 56',
+  6: 'M20 72H94',
+};
 const tones = Object.keys(toneNames).map(Number);
 
 const toneFilter = document.querySelector('#tone-filter');
@@ -143,8 +151,14 @@ function showClip(autoplay = false) {
     button.type = 'button';
     button.className = 'answer';
     button.dataset.tone = String(tone);
-    button.textContent = tone;
-    button.setAttribute('aria-label', `Tone ${tone}`);
+    button.innerHTML = `
+      <svg viewBox="0 0 114 102" aria-hidden="true" fill="none">
+        <path d="M20 24H94M20 56H94M20 88H94" stroke="var(--line)"/>
+        <path d="${contours[tone]}" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+      ${tone}
+      <span>${toneNames[tone]}</span>`;
+    button.setAttribute('aria-label', `Tone ${tone}, ${toneNames[tone]}`);
     button.disabled = true;
     button.addEventListener('click', () => grade(tone));
     return button;
